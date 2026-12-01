@@ -110,10 +110,8 @@ jobs:
     concurrency:
       group: ios-app-store-connect
       cancel-in-progress: false
-    runs-on: [self-hosted, macos, arm64]
+    runs-on: xcode-27
     timeout-minutes: 120
-    env:
-      DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
     steps:
       - name: Initialize CI paths
         run: |
@@ -127,49 +125,22 @@ jobs:
           token: ${{ secrets.GLOBAL_GITHUB_TOKEN }}
           persist-credentials: false
 
-#      - name: Select Xcode
-#        env:
-#          # Requires a runner with Xcode 27 installed; never fall back to Xcode 26.
-#          XCODE_APP_PATH: /Applications/Xcode_27.app
-#          MIN_IOS_SDK_MAJOR: '27'
-#        run: |
-#          if [[ ! -d "$XCODE_APP_PATH/Contents/Developer" ]]; then
-#            echo "::error::Xcode 27 is required but not installed at $XCODE_APP_PATH. Use a runner with Xcode 27 and set XCODE_APP_PATH to its installed location."
-#            exit 1
-#          fi
-#          sudo xcode-select --switch "$XCODE_APP_PATH/Contents/Developer"
-#          xcodebuild -version
-#          sdk_version="$(xcrun --sdk iphoneos --show-sdk-version)"
-#          echo "Selected iOS SDK: $sdk_version"
-#          if [[ "${sdk_version%%.*}" -lt "$MIN_IOS_SDK_MAJOR" ]]; then
-#            echo "::error::iOS SDK $MIN_IOS_SDK_MAJOR or later is required; selected $sdk_version."
-#            exit 1
-#          fi
-
-      - name: Verify macOS and Xcode
-        shell: bash
+      - name: Select Xcode
+        env:
+          # Requires a runner with Xcode 27 installed; never fall back to Xcode 26.
+          XCODE_APP_PATH: /Applications/Xcode_27.app
+          MIN_IOS_SDK_MAJOR: '27'
         run: |
-          if [[ "$RUNNER_OS" != macOS || "$RUNNER_ARCH" != ARM64 || "$(uname -m)" != arm64 ]]; then
-            echo "::error::This job requires a native ARM64 macOS runner."
+          if [[ ! -d "$XCODE_APP_PATH/Contents/Developer" ]]; then
+            echo "::error::Xcode 27 is required but not installed at $XCODE_APP_PATH. Use a runner with Xcode 27 and set XCODE_APP_PATH to its installed location."
             exit 1
           fi
-          if [[ ! -d "$DEVELOPER_DIR" ]]; then
-            echo "::error::Install Xcode 27 at $DEVELOPER_DIR or update DEVELOPER_DIR."
-            exit 1
-          fi
-
-          sw_vers
-          xcode_info="$(xcodebuild -version)"
-          echo "$xcode_info"
-          if ! grep -Eq '^Xcode 27([.]|$| )' <<< "$xcode_info"; then
-            echo "::error::Xcode 27 is required."
-            exit 1
-          fi
-
+          sudo xcode-select --switch "$XCODE_APP_PATH/Contents/Developer"
+          xcodebuild -version
           sdk_version="$(xcrun --sdk iphoneos --show-sdk-version)"
           echo "Selected iOS SDK: $sdk_version"
-          if [[ "${sdk_version%%.*}" -lt 27 ]]; then
-            echo "::error::iOS SDK 27 or later is required."
+          if [[ "${sdk_version%%.*}" -lt "$MIN_IOS_SDK_MAJOR" ]]; then
+            echo "::error::iOS SDK $MIN_IOS_SDK_MAJOR or later is required; selected $sdk_version."
             exit 1
           fi
 
@@ -184,22 +155,6 @@ jobs:
 
       - name: Prepare CocoaPods
         run: gem install cocoapods -v 1.16.2 --no-document
-
-      - name: Verify build tools
-        shell: bash
-        run: |
-          java -version
-          ruby --version
-          ruby -e 'abort "Ruby 3.3 on ARM64 is required" unless RUBY_VERSION.start_with?("3.3.") && RUBY_PLATFORM.start_with?("arm64-")'
-
-          pod_version="$(pod --version)"
-          echo "CocoaPods $pod_version"
-          if [[ "$pod_version" != 1.16.2 ]]; then
-            echo "::error::CocoaPods 1.16.2 is required."
-            exit 1
-          fi
-
-          bash gradlew --version
 
       - name: Cache CocoaPods downloads
         uses: actions/cache@v4
