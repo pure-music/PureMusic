@@ -18,7 +18,7 @@ jobs:
     concurrency:
       group: ios-app-store-connect
       cancel-in-progress: false
-    runs-on: [self-hosted, macOS, ARM64, m3]
+    runs-on: [self-hosted, macOS, ARM64, m3pro]
     timeout-minutes: 120
     steps:
       - name: Initialize CI paths
