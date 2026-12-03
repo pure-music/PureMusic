@@ -43,7 +43,8 @@ jobs:
         run: |
           set -euo pipefail
           export DEVELOPER_DIR="$XCODE_APP_PATH/Contents/Developer"
-          export PATH="/opt/homebrew/bin:$PATH"
+          pod_bin="/opt/homebrew/opt/cocoapods@1.16.2/bin"
+          export PATH="$pod_bin:/opt/homebrew/bin:$PATH"
           if [[ ! -d "$DEVELOPER_DIR" ]]; then
             echo "::error::Xcode is required at $XCODE_APP_PATH."
             exit 1
@@ -55,15 +56,16 @@ jobs:
             echo "::error::iOS SDK $MIN_IOS_SDK_MAJOR or later is required; selected $sdk_version."
             exit 1
           fi
-          if ! pod_version="$(/opt/homebrew/bin/pod --version)"; then
-            echo "::error::Cannot run /opt/homebrew/bin/pod as the runner user."
+          if ! pod_version="$("$pod_bin/pod" --version)"; then
+            echo "::error::Cannot run $pod_bin/pod as the runner user. Install cocoapods@1.16.2 with Homebrew."
             exit 1
           fi
           echo "CocoaPods: $pod_version"
           echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
           echo '/opt/homebrew/bin' >> "$GITHUB_PATH"
+          echo "$pod_bin" >> "$GITHUB_PATH"
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '22'
