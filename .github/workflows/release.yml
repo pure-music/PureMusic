@@ -170,7 +170,7 @@ jobs:
         id: archive
         env:
           # All version fields come from the checked-out ios_version.properties.
-          UPLOAD_CRASHLYTICS: 'false'
+          UPLOAD_CRASHLYTICS: 'true'
         run: bash iosApp/archive-ci.sh
 
       - name: Upload to App Store Connect
