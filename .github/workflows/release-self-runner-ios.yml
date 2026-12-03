@@ -55,10 +55,11 @@ jobs:
             echo "::error::iOS SDK $MIN_IOS_SDK_MAJOR or later is required; selected $sdk_version."
             exit 1
           fi
-          if [[ ! -x /opt/homebrew/bin/pod ]] || [[ "$(/opt/homebrew/bin/pod --version)" != '1.16.2' ]]; then
-            echo "::error::Install CocoaPods 1.16.2 for the runner account at /opt/homebrew/bin/pod."
+          if ! pod_version="$(/opt/homebrew/bin/pod --version)"; then
+            echo "::error::Cannot run /opt/homebrew/bin/pod as the runner user."
             exit 1
           fi
+          echo "CocoaPods: $pod_version"
           echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
           echo '/opt/homebrew/bin' >> "$GITHUB_PATH"
 
