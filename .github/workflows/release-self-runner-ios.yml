@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Caij/pure-music
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs['release-tag']) || github.ref }}
           token: ${{ secrets.GLOBAL_GITHUB_TOKEN }}
           persist-credentials: false
 
