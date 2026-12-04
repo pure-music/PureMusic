@@ -1,0 +1,58 @@
+name: iOS Release CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      release-tag:
+        description: 'release tag'
+        required: true
+        type: string
+      update-note:
+        description: 'update note'
+        required: true
+        type: string
+
+jobs:
+  build_ios:
+    name: iOS App Store Connect
+    runs-on: [self-hosted, macOS, ARM64, m3pro]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          repository: Caij/pure-music
+          ref: ${{inputs['release-tag']}}
+          token: ${{secrets.GLOBAL_GITHUB_TOKEN}}
+
+      - name: set up JDK 22
+        uses: actions/setup-java@v5
+        with:
+          java-version: '22'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Query version number
+        run: |
+          . ${{github.workspace}}/version.properties
+          echo $versionName
+          lastVersionName=$versionName
+          echo $lastVersionName
+          echo "version=$lastVersionName" >> $GITHUB_ENV
+          echo "showVersionName=$showVersionName" >> $GITHUB_ENV
+          cat ${{github.workspace}}/version.properties
+
+      - name: Build & Upload
+        env:
+          RELEASE_NOTES: ${{ inputs['update-note'] }}
+        run: |
+          cd app
+          sh -e china_appstore_build.sh
+          java -jar xiaozhuan-cli-1.2.0.jar publish \
+            --apk-dir ./CottonMusic/${{ env.showVersionName }}/ \
+            --config ./publish-config.json \
+            --notes "$RELEASE_NOTES" \
+            --channels huawei,oppo,xiaomi,vivo,honor
+          
