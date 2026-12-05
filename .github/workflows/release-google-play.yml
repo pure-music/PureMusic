@@ -45,5 +45,7 @@ jobs:
           serviceAccountJson: app/api-8806222506637312961-354928-f56bc19ee606.json
           packageName: com.caij.puremusic
           releaseFiles: app/build/outputs/bundle/googleRelease/app-google-release.aab
+          mappingFile: app/build/outputs/mapping/googleRelease/mapping.txt
+          debugSymbols: app/build/intermediates/merged_native_libs/googleRelease/mergeGoogleReleaseNativeLibs/out/lib
           track: internal
           status: completed
