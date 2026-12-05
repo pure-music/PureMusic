@@ -1,8 +1,6 @@
 name: Release to Google Play
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       release_tag:
@@ -42,7 +40,7 @@ jobs:
       - name: Publish to internal testing
         uses: r0adkll/upload-google-play@v1
         with:
-          serviceAccountJsonPlainText:  ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          serviceAccountJson: app/api-google-service-account.json
           packageName: com.caij.puremusic
           releaseFiles: app/build/outputs/bundle/googleRelease/app-google-release.aab
           mappingFile: app/build/outputs/mapping/googleRelease/mapping.txt
