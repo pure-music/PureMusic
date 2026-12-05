@@ -42,7 +42,7 @@ jobs:
       - name: Publish to internal testing
         uses: r0adkll/upload-google-play@v1
         with:
-          serviceAccountJson: app/api-8806222506637312961-354928-f56bc19ee606.json
+          serviceAccountJsonPlainText:  ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.caij.puremusic
           releaseFiles: app/build/outputs/bundle/googleRelease/app-google-release.aab
           mappingFile: app/build/outputs/mapping/googleRelease/mapping.txt
