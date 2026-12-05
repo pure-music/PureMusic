@@ -1,0 +1,49 @@
+name: Release to Google Play
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag in Caij/pure-music
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: google-play-${{ inputs.release_tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Caij/pure-music
+          ref: refs/tags/${{ inputs.release_tag || github.ref_name }}
+          token: ${{ secrets.GLOBAL_GITHUB_TOKEN }}
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '22'
+          cache: gradle
+
+      - name: Build Google Play bundle
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:bundleGoogleRelease -PversionLast=1 -Prelease=true
+
+      - name: Publish to internal testing
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJson: app/api-8806222506637312961-354928-f56bc19ee606.json
+          packageName: com.caij.puremusic
+          releaseFiles: app/build/outputs/bundle/googleRelease/app-google-release.aab
+          track: internal
+          status: completed
