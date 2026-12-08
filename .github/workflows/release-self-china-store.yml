@@ -1,4 +1,4 @@
-name: iOS Release CI
+name: Release China Store
 
 on:
   workflow_dispatch:
