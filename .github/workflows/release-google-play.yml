@@ -35,6 +35,7 @@ jobs:
       - name: Build Google Play bundle
         run: |
           chmod +x gradlew
+          ./gradlew :app:clean
           ./gradlew :app:bundleGoogleRelease -PversionLast=1 -Prelease=true
 
       - name: Publish to internal testing
