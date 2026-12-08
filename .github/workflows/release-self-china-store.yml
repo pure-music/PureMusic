@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       update-note:
-        description: 'update note'
+        description: 'update note (use \n for newline)'
         required: true
         type: string
 
@@ -48,6 +48,9 @@ jobs:
         env:
           RELEASE_NOTES: ${{ inputs['update-note'] }}
         run: |
+          RELEASE_NOTES="${RELEASE_NOTES//\\r\\n/$'\n'}"
+          RELEASE_NOTES="${RELEASE_NOTES//\\n/$'\n'}"
+          printf 'Release notes:\n%s\n' "$RELEASE_NOTES"
           cd app
           sh -e china_appstore_build.sh
           java -jar xiaozhuan-cli-1.2.0.jar publish \
