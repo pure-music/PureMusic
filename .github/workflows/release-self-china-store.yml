@@ -15,7 +15,7 @@ on:
 jobs:
   build_ios:
     name: iOS App Store Connect
-    runs-on: [self-hosted, macOS, ARM64, m3pro]
+    runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v3
